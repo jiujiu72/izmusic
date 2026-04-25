@@ -6,6 +6,7 @@
 const Router = {
     currentView: 'home',
     currentParams: {},
+    isLoggedIn: true,
     
     views: {
         home: {
@@ -27,17 +28,57 @@ const Router = {
         notifications: {
             selector: '#view-notifications',
             title: '消息通知'
+        },
+        daily: {
+            selector: '#view-daily',
+            title: '每日推荐'
+        },
+        favorites: {
+            selector: '#view-favorites',
+            title: '我喜欢的音乐'
+        },
+        recent: {
+            selector: '#view-recent',
+            title: '最近播放'
+        },
+        ranking: {
+            selector: '#view-ranking',
+            title: '排行榜'
+        },
+        login: {
+            selector: '#view-login',
+            title: '登录'
+        },
+        register: {
+            selector: '#view-register',
+            title: '注册'
         }
     },
     
     init() {
+        this.loadLoginState();
         this.bindEvents();
         this.navigate('home');
+    },
+    
+    loadLoginState() {
+        const saved = localStorage.getItem('izmusic_loggedIn');
+        this.isLoggedIn = saved !== 'false';
+    },
+    
+    saveLoginState() {
+        localStorage.setItem('izmusic_loggedIn', this.isLoggedIn);
     },
     
     navigate(viewName, params = {}) {
         if (!this.views[viewName]) {
             console.warn(`Unknown view: ${viewName}`);
+            return;
+        }
+        
+        const authRequired = ['user', 'favorites', 'recent', 'notifications'];
+        if (authRequired.includes(viewName) && !this.isLoggedIn) {
+            this.navigate('login');
             return;
         }
         
@@ -53,7 +94,6 @@ const Router = {
         });
         
         this.updateNavActive(viewName);
-        
         this.renderView(viewName, params);
         
         const event = new CustomEvent('viewChange', {
@@ -87,10 +127,48 @@ const Router = {
             case 'notifications':
                 this.renderNotificationsView();
                 break;
+            case 'daily':
+                this.renderDailyView();
+                break;
+            case 'favorites':
+                this.renderFavoritesView();
+                break;
+            case 'recent':
+                this.renderRecentView();
+                break;
+            case 'ranking':
+                this.renderRankingView(params.type || 'hot');
+                break;
+            case 'login':
+            case 'register':
             case 'home':
             default:
                 break;
         }
+    },
+    
+    renderSongList(container, songs, showIndex = true) {
+        if (!container) return;
+        
+        container.innerHTML = songs.map((song, index) => `
+            <div class="song-row" onclick="Player.playSongById(${song.id});">
+                <div class="text-center" style="width: 40px;">
+                    ${showIndex ? `<span class="song-index text-muted text-sm">${(index + 1).toString().padStart(2, '0')}</span>` : ''}
+                    <i class="play-icon fas fa-play text-sm" style="color: var(--primary-color); display: none;"></i>
+                </div>
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-10 h-10 rounded overflow-hidden shrink-0">
+                        <img src="${song.img}" alt="" class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm text-secondary truncate">${song.name}</div>
+                        <div class="text-xs text-muted truncate">${song.artist}</div>
+                    </div>
+                </div>
+                <div class="text-sm text-tertiary text-right" style="width: 100px;">${song.album}</div>
+                <div class="text-xs text-muted text-center" style="width: 60px;">${song.duration}</div>
+            </div>
+        `).join('');
     },
     
     renderPlaylistView(playlistId) {
@@ -126,27 +204,7 @@ const Router = {
         
         const songListEl = document.querySelector('#view-playlist .playlist-songs');
         if (songListEl) {
-            songListEl.innerHTML = songs.map((song, index) => `
-                <div class="song-item grid grid-cols-12 gap-4 px-5 py-3.5 cursor-pointer items-center group" onclick="Player.playSongById(${song.id});">
-                    <div class="col-span-1 text-sm group-hover:hidden" style="color: var(--text-muted);">${(index + 1).toString().padStart(2, '0')}</div>
-                    <div class="col-span-1 hidden group-hover:block">
-                        <i class="fas fa-play text-sm" style="color: var(--primary-color);"></i>
-                    </div>
-                    <div class="col-span-5 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded overflow-hidden shrink-0">
-                            <img src="${song.img}" alt="" class="w-full h-full object-cover">
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-sm truncate" style="color: var(--text-secondary);">${song.name}</div>
-                        </div>
-                    </div>
-                    <div class="col-span-3 text-sm truncate" style="color: var(--text-tertiary);">${song.artist}</div>
-                    <div class="col-span-2 text-sm truncate" style="color: var(--text-tertiary);">${song.album}</div>
-                    <div class="col-span-1 text-center">
-                        <span class="text-xs" style="color: var(--text-muted);">${song.duration}</span>
-                    </div>
-                </div>
-            `).join('');
+            this.renderSongList(songListEl, songs);
         }
     },
     
@@ -176,25 +234,33 @@ const Router = {
             ).join('');
         }
         
+        const isFavorite = DataStore.isFavoriteSong(song.id);
+        const favoriteBtn = document.querySelector('#view-song .favorite-btn');
+        if (favoriteBtn) {
+            const icon = favoriteBtn.querySelector('i');
+            if (isFavorite) {
+                icon.className = 'fas fa-heart';
+                favoriteBtn.style.color = 'var(--primary-color)';
+            } else {
+                icon.className = 'far fa-heart';
+                favoriteBtn.style.color = '';
+            }
+        }
+        
         this.renderComments(parseInt(songId));
     },
     
     renderComments(songId) {
-        const hotComments = DataStore.getSongComments(songId, 'hot');
-        const newComments = DataStore.getSongComments(songId, 'newest');
+        const hotComments = DataStore.comments.hot.filter(c => c.songId === songId);
+        const newComments = DataStore.comments.newest.filter(c => c.songId === songId);
+        
+        const allComments = [...DataStore.comments.hot, ...DataStore.comments.newest];
         
         const hotEl = document.querySelector('#view-song .comments-hot');
         if (hotEl) {
-            hotEl.innerHTML = hotComments.length > 0 ? 
-                this.renderCommentList(hotComments) : 
-                '<p style="color: var(--text-muted);" class="text-center py-8">暂无精彩评论</p>';
-        }
-        
-        const newEl = document.querySelector('#view-song .comments-newest');
-        if (newEl) {
-            newEl.innerHTML = newComments.length > 0 ? 
-                this.renderCommentList(newComments) : 
-                '<p style="color: var(--text-muted);" class="text-center py-8">暂无最新评论</p>';
+            hotEl.innerHTML = allComments.length > 0 ? 
+                this.renderCommentList(allComments) : 
+                '<p style="color: var(--text-muted);" class="text-center py-8">暂无评论，快来发表第一条评论吧！</p>';
         }
     },
     
@@ -222,8 +288,8 @@ const Router = {
                         </div>
                     `).join('') : ''}
                     <div class="flex items-center gap-4 mt-2">
-                        <button class="text-xs clickable flex items-center gap-1" style="color: var(--text-tertiary);" onclick="this.classList.toggle('liked'); const icon = this.querySelector('i'); if (this.classList.contains('liked')) { icon.className = 'fas fa-thumbs-up'; this.style.color = 'var(--primary-color)'; } else { icon.className = 'far fa-thumbs-up'; }">
-                            <i class="far fa-thumbs-up"></i>
+                        <button class="text-xs clickable flex items-center gap-1" style="color: var(--text-tertiary);" onclick="const icon = this.querySelector('i'); const isLiked = icon.classList.contains('fas'); if (isLiked) { icon.className = 'far fa-thumbs-up'; this.style.color = 'var(--text-tertiary)'; } else { icon.className = 'fas fa-thumbs-up'; this.style.color = 'var(--primary-color)'; }">
+                            <i class="${comment.isLiked ? 'fas' : 'far'} fa-thumbs-up"></i>
                             <span>${comment.likeCount}</span>
                         </button>
                         <button class="text-xs clickable" style="color: var(--text-tertiary);">
@@ -259,25 +325,10 @@ const Router = {
             statEls[3].textContent = stats.fans;
         }
         
-        const recentSongs = user.recentPlay.map(id => DataStore.getSongById(id)).filter(Boolean);
+        const recentSongs = DataStore.getRecentPlaySongs();
         const recentEl = document.querySelector('#view-user .recent-songs');
         if (recentEl) {
-            recentEl.innerHTML = recentSongs.map((song, index) => `
-                <div class="song-item flex items-center gap-4 px-4 py-3 cursor-pointer group" onclick="Player.playSongById(${song.id});">
-                    <span class="text-sm w-6 text-center group-hover:hidden" style="color: var(--text-muted);">${index + 1}</span>
-                    <div class="hidden group-hover:block w-6 text-center">
-                        <i class="fas fa-play text-xs" style="color: var(--primary-color);"></i>
-                    </div>
-                    <div class="w-10 h-10 rounded overflow-hidden shrink-0">
-                        <img src="${song.img}" alt="" class="w-full h-full object-cover">
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-sm truncate" style="color: var(--text-secondary);">${song.name}</div>
-                        <div class="text-xs truncate" style="color: var(--text-muted);">${song.artist}</div>
-                    </div>
-                    <span class="text-xs shrink-0" style="color: var(--text-muted);">${song.duration}</span>
-                </div>
-            `).join('');
+            this.renderSongList(recentEl, recentSongs);
         }
     },
     
@@ -333,6 +384,139 @@ const Router = {
         }
     },
     
+    renderDailyView() {
+        const songs = DataStore.getDailyRecommendSongs();
+        const container = document.querySelector('#view-daily .daily-songs');
+        if (container) {
+            this.renderSongList(container, songs);
+        }
+    },
+    
+    renderFavoritesView() {
+        const songs = DataStore.getFavoriteSongs();
+        const container = document.querySelector('#view-favorites .favorite-songs');
+        
+        if (container) {
+            if (songs.length > 0) {
+                this.renderSongList(container, songs);
+            } else {
+                container.innerHTML = `
+                    <div class="empty-state py-16 text-center">
+                        <i class="far fa-heart text-6xl mb-4" style="color: var(--text-muted); opacity: 0.3;"></i>
+                        <p class="text-lg mb-2" style="color: var(--text-tertiary);">还没有收藏歌曲</p>
+                        <p class="text-sm" style="color: var(--text-muted);">快去发现喜欢的音乐吧！</p>
+                    </div>
+                `;
+            }
+        }
+    },
+    
+    renderRecentView() {
+        const songs = DataStore.getRecentPlaySongs();
+        const container = document.querySelector('#view-recent .recent-songs');
+        
+        if (container) {
+            if (songs.length > 0) {
+                this.renderSongList(container, songs);
+            } else {
+                container.innerHTML = `
+                    <div class="empty-state py-16 text-center">
+                        <i class="fas fa-history text-6xl mb-4" style="color: var(--text-muted); opacity: 0.3;"></i>
+                        <p class="text-lg mb-2" style="color: var(--text-tertiary);">还没有播放记录</p>
+                        <p class="text-sm" style="color: var(--text-muted);">开始播放音乐吧！</p>
+                    </div>
+                `;
+            }
+        }
+    },
+    
+    renderRankingView(type = 'hot') {
+        const rankList = DataStore.getRankList(type);
+        const container = document.querySelector('#view-ranking .ranking-songs');
+        
+        const tabs = document.querySelectorAll('#view-ranking .ranking-tab');
+        tabs.forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.type === type);
+        });
+        
+        if (container) {
+            container.innerHTML = rankList.map((item, index) => {
+                const song = item.song;
+                if (!song) return '';
+                
+                const rankColor = item.rank <= 3 ? 'var(--primary-color)' : 'var(--text-tertiary)';
+                const changeIcon = DataStore.getRankChangeIcon(item.change);
+                const changeColor = DataStore.getRankChangeColor(item.change);
+                
+                return `
+                    <div class="song-row flex items-center gap-4 p-4 cursor-pointer transition-colors" 
+                         onclick="Player.playSongById(${song.id});">
+                        <div class="text-center" style="width: 50px;">
+                            <span class="text-lg font-bold" style="color: ${rankColor};">${item.rank}</span>
+                        </div>
+                        <div class="text-center" style="width: 40px;">
+                            <i class="fas ${changeIcon} text-xs" style="color: ${changeColor};"></i>
+                        </div>
+                        <div class="flex items-center gap-3 flex-1 min-w-0">
+                            <div class="w-12 h-12 rounded overflow-hidden shrink-0">
+                                <img src="${song.img}" alt="" class="w-full h-full object-cover">
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-medium truncate" style="color: var(--text-secondary);">${song.name}</div>
+                                <div class="text-xs truncate" style="color: var(--text-muted);">${song.artist}</div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-right" style="width: 100px; color: var(--text-muted);">
+                            ${DataStore.formatPlayCount(item.playCount)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    },
+    
+    toggleFavorite(songId) {
+        const isNowFavorite = DataStore.toggleFavoriteSong(songId);
+        
+        const favoriteBtn = document.querySelector('#view-song .favorite-btn');
+        if (favoriteBtn) {
+            const icon = favoriteBtn.querySelector('i');
+            if (isNowFavorite) {
+                icon.className = 'fas fa-heart';
+                favoriteBtn.style.color = 'var(--primary-color)';
+            } else {
+                icon.className = 'far fa-heart';
+                favoriteBtn.style.color = '';
+            }
+        }
+    },
+    
+    login(username, password) {
+        if (username && password) {
+            this.isLoggedIn = true;
+            this.saveLoginState();
+            this.navigate('home');
+            return true;
+        }
+        return false;
+    },
+    
+    register(username, email, password) {
+        if (username && email && password) {
+            this.isLoggedIn = true;
+            this.saveLoginState();
+            this.navigate('home');
+            return true;
+        }
+        return false;
+    },
+    
+    logout() {
+        this.isLoggedIn = false;
+        this.saveLoginState();
+        this.navigate('home');
+    },
+    
     bindEvents() {
         document.addEventListener('click', (e) => {
             const playlistLink = e.target.closest('[data-playlist]');
@@ -355,6 +539,19 @@ const Router = {
                 const view = navLink.dataset.view;
                 this.navigate(view);
             }
+            
+            const rankingTab = e.target.closest('[data-rank-type]');
+            if (rankingTab) {
+                e.preventDefault();
+                const type = rankingTab.dataset.rankType;
+                this.renderRankingView(type);
+            }
+            
+            const favoriteBtn = e.target.closest('.favorite-btn');
+            if (favoriteBtn && this.currentView === 'song') {
+                e.preventDefault();
+                this.toggleFavorite(parseInt(this.currentParams.id));
+            }
         });
         
         const backBtns = document.querySelectorAll('.back-btn');
@@ -363,5 +560,33 @@ const Router = {
                 this.navigate('home');
             });
         });
+        
+        const loginForm = document.getElementById('loginForm');
+        if (loginForm) {
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('loginUsername')?.value;
+                const password = document.getElementById('loginPassword')?.value;
+                this.login(username, password);
+            });
+        }
+        
+        const registerForm = document.getElementById('registerForm');
+        if (registerForm) {
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('registerUsername')?.value;
+                const email = document.getElementById('registerEmail')?.value;
+                const password = document.getElementById('registerPassword')?.value;
+                this.register(username, email, password);
+            });
+        }
+        
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                this.logout();
+            });
+        }
     }
 };

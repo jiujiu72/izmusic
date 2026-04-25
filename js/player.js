@@ -67,27 +67,35 @@ const Player = {
     
     togglePlay() {
         this.isPlaying = !this.isPlaying;
+        this.updatePlayButton();
         
+        if (this.isPlaying) {
+            this.startProgress();
+        } else {
+            this.stopProgress();
+        }
+        
+        this.emitEvent('playStateChange', { isPlaying: this.isPlaying });
+    },
+    
+    updatePlayButton() {
         const btn = document.getElementById('playBtn');
         if (btn) {
             const icon = btn.querySelector('i');
             if (this.isPlaying) {
                 icon.className = 'fas fa-pause text-sm';
                 icon.style.color = 'var(--bg-card)';
-                this.startProgress();
             } else {
                 icon.className = 'fas fa-play text-sm ml-0.5';
                 icon.style.color = 'var(--bg-card)';
-                this.stopProgress();
             }
         }
-        
-        this.emitEvent('playStateChange', { isPlaying: this.isPlaying });
     },
     
     startProgress() {
         if (this.animationFrame) {
             cancelAnimationFrame(this.animationFrame);
+            this.animationFrame = null;
         }
         
         this.lastUpdateTime = performance.now();
@@ -102,9 +110,8 @@ const Player = {
                 const song = this.currentSong || DataStore.songs[this.currentIndex];
                 if (song && song.durationSeconds) {
                     const progressIncrement = (deltaTime / song.durationSeconds) * 100;
-                    const currentProgress = parseFloat(
-                        document.getElementById('progressBar')?.value || 0
-                    );
+                    const progressBar = document.getElementById('progressBar');
+                    const currentProgress = progressBar ? parseFloat(progressBar.value) : 0;
                     
                     let newProgress = currentProgress + progressIncrement;
                     
@@ -117,7 +124,6 @@ const Player = {
                         }
                     }
                     
-                    const progressBar = document.getElementById('progressBar');
                     if (progressBar) {
                         progressBar.value = newProgress;
                     }
@@ -149,6 +155,7 @@ const Player = {
             progressBar.value = value;
         }
         this.updateTimeDisplay(parseFloat(value));
+        this.lastUpdateTime = performance.now();
     },
     
     updateTimeDisplay(progress) {
@@ -180,6 +187,11 @@ const Player = {
         
         this.updateSongInfo();
         this.resetProgress();
+        
+        if (this.isPlaying) {
+            this.startProgress();
+        }
+        
         this.saveState();
     },
     
@@ -196,6 +208,11 @@ const Player = {
         
         this.updateSongInfo();
         this.resetProgress();
+        
+        if (this.isPlaying) {
+            this.startProgress();
+        }
+        
         this.saveState();
     },
     
@@ -229,16 +246,18 @@ const Player = {
     
     playSongByIndex(index) {
         if (index >= 0 && index < DataStore.songs.length) {
+            const wasPlaying = this.isPlaying;
+            
             this.currentIndex = index;
             this.updateSongInfo();
             this.resetProgress();
             
             if (!this.isPlaying) {
-                this.togglePlay();
-            } else {
-                this.lastUpdateTime = performance.now();
+                this.isPlaying = true;
+                this.updatePlayButton();
             }
             
+            this.startProgress();
             this.saveState();
         }
     },
@@ -379,7 +398,6 @@ const Player = {
         if (progressBar) {
             progressBar.addEventListener('input', (e) => {
                 this.seekTo(e.target.value);
-                this.lastUpdateTime = performance.now();
             });
         }
         

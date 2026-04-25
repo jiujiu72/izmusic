@@ -13,7 +13,7 @@ const DataStore = {
             duration: '4:32',
             durationSeconds: 272,
             img: 'https://picsum.photos/300/300?random=101',
-            playCount: 1256800,
+            playCount: 12568000,
             lyric: `故事的小黄花
 从出生那年就飘着
 童年的荡秋千
@@ -54,7 +54,7 @@ So La Si Si Si Si La Si La So
             duration: '5:21',
             durationSeconds: 321,
             img: 'https://picsum.photos/300/300?random=102',
-            playCount: 892300,
+            playCount: 8923000,
             lyric: `这一路上走走停停
 顺着少年漂流的痕迹
 迈出车站的前一刻
@@ -95,7 +95,7 @@ So La Si Si Si Si La Si La So
             duration: '4:16',
             durationSeconds: 256,
             img: 'https://picsum.photos/300/300?random=103',
-            playCount: 2356800,
+            playCount: 23568000,
             lyric: `都是勇敢的
 你额头的伤口你的不同你犯的错
 都不必隐藏
@@ -138,7 +138,7 @@ So La Si Si Si Si La Si La So
             duration: '3:43',
             durationSeconds: 223,
             img: 'https://picsum.photos/300/300?random=104',
-            playCount: 1568200,
+            playCount: 15682000,
             lyric: `对这个世界如果你有太多的抱怨
 跌倒了就不敢继续往前走
 为什么人要这么的脆弱堕落
@@ -175,7 +175,7 @@ So La Si Si Si Si La Si La So
             duration: '4:28',
             durationSeconds: 268,
             img: 'https://picsum.photos/300/300?random=105',
-            playCount: 756900,
+            playCount: 7569000,
             lyric: `感受停在我发端的指尖
 如何瞬间冻结时间
 记住望着我坚定的双眼
@@ -212,7 +212,7 @@ So La Si Si Si Si La Si La So
             duration: '4:35',
             durationSeconds: 275,
             img: 'https://picsum.photos/300/300?random=106',
-            playCount: 1892300,
+            playCount: 18923000,
             lyric: `一群嗜血的蚂蚁被腐肉所吸引
 我面无表情看孤独的风景
 失去你爱恨开始分明
@@ -245,6 +245,126 @@ So La Si Si Si Si La Si La So
 我给的思念很小心
 你埋葬的地方叫幽冥`,
             comments: []
+        },
+        {
+            id: 7,
+            name: '七里香',
+            artist: '周杰伦',
+            album: '七里香',
+            duration: '4:59',
+            durationSeconds: 299,
+            img: 'https://picsum.photos/300/300?random=107',
+            playCount: 16852000,
+            lyric: `窗外的麻雀在电线杆上多嘴
+你说这一句很有夏天的感觉
+手中的铅笔在纸上来来回回
+我用几行字形容你是我的谁
+
+秋刀鱼的滋味猫跟你都想了解
+初恋的香味就这样被我们寻回
+那温暖的阳光像刚摘的鲜艳草莓
+你说你舍不得吃掉这一种感觉
+
+雨下整夜我的爱溢出就像雨水
+院子落叶跟我的思念厚厚一叠
+几句是非也无法将我的热情冷却
+你出现在我诗的每一页
+
+雨下整夜我的爱溢出就像雨水
+窗台蝴蝶像诗里纷飞的美丽章节
+我接着写把永远爱你写进诗的结尾
+你是我唯一想要的了解`,
+            comments: []
+        },
+        {
+            id: 8,
+            name: '青花瓷',
+            artist: '周杰伦',
+            album: '我很忙',
+            duration: '3:59',
+            durationSeconds: 239,
+            img: 'https://picsum.photos/300/300?random=108',
+            playCount: 14568000,
+            lyric: `素胚勾勒出青花笔锋浓转淡
+瓶身描绘的牡丹一如你初妆
+冉冉檀香透过窗心事我了然
+宣纸上走笔至此搁一半
+
+釉色渲染仕女图韵味被私藏
+而你嫣然的一笑如含苞待放
+你的美一缕飘散
+去到我去不了的地方
+
+天青色等烟雨而我在等你
+炊烟袅袅升起隔江千万里
+在瓶底书汉隶仿前朝的飘逸
+就当我为遇见你伏笔
+
+天青色等烟雨而我在等你
+月色被打捞起晕开了结局
+如传世的青花瓷自顾自美丽
+你眼带笑意`,
+            comments: []
+        },
+        {
+            id: 9,
+            name: '告白气球',
+            artist: '周杰伦',
+            album: '周杰伦的床边故事',
+            duration: '3:26',
+            durationSeconds: 206,
+            img: 'https://picsum.photos/300/300?random=109',
+            playCount: 21568000,
+            lyric: `塞纳河畔左岸的咖啡
+我手一杯品尝你的美
+留下唇印的嘴
+
+花店玫瑰名字写错谁
+告白气球风吹到对街
+微笑在天上飞
+
+你说你有点难追
+想让我知难而退
+礼物不需挑最贵
+只要香榭的落叶
+喔营造浪漫的约会
+不害怕搞砸一切
+拥有你就拥有全世界
+
+亲爱的爱上你从那天起
+甜蜜的很轻易
+亲爱的别任性你的眼睛
+在说我愿意`,
+            comments: []
+        },
+        {
+            id: 10,
+            name: '演员',
+            artist: '薛之谦',
+            album: '绅士',
+            duration: '4:21',
+            durationSeconds: 261,
+            img: 'https://picsum.photos/300/300?random=110',
+            playCount: 17852000,
+            lyric: `简单点说话的方式简单点
+递进的情绪请省略
+你又不是个演员
+别设计那些情节
+
+没意见我只想看看你怎么圆
+你难过的太表面像没天赋的演员
+观众一眼能看见
+
+该配合你演出的我演视而不见
+在逼一个最爱你的人即兴表演
+什么时候我们开始收起了底线
+顺应时代的改变看那些拙劣的表演
+
+可你曾经那么爱我干嘛演出细节
+我该变成什么样子才能延缓厌倦
+原来当爱放下防备后的这些那些
+才是考验`,
+            comments: []
         }
     ],
 
@@ -259,7 +379,7 @@ So La Si Si Si Si La Si La So
             createTime: '2024-01-15',
             description: '在繁忙的生活中，让这些纯音乐治愈你的心灵。适合工作、学习、放松时聆听。',
             tags: ['治愈', '纯音乐', '放松'],
-            songs: [1, 2, 4, 5, 6]
+            songs: [1, 2, 4, 5, 6, 7, 8]
         },
         {
             id: 2,
@@ -271,7 +391,7 @@ So La Si Si Si Si La Si La So
             createTime: '2024-02-20',
             description: '收录华语乐坛最经典的流行歌曲，让你重温那些年的美好记忆。',
             tags: ['华语', '流行', '经典'],
-            songs: [1, 3, 4, 6]
+            songs: [1, 3, 4, 6, 7, 8, 9, 10]
         },
         {
             id: 3,
@@ -283,7 +403,7 @@ So La Si Si Si Si La Si La So
             createTime: '2024-03-10',
             description: '最新欧美热门歌曲，Billboard、UK榜一网打尽，紧跟全球流行趋势。',
             tags: ['欧美', '流行', '排行榜'],
-            songs: [2, 3, 5]
+            songs: [2, 3, 5, 7, 9]
         },
         {
             id: 4,
@@ -295,7 +415,7 @@ So La Si Si Si Si La Si La So
             createTime: '2024-01-05',
             description: '精选柔和的轻音乐，帮助你放松身心，快速进入睡眠状态。',
             tags: ['助眠', '轻音乐', '放松'],
-            songs: [1, 2, 4, 5]
+            songs: [1, 2, 4, 5, 6, 8]
         },
         {
             id: 5,
@@ -307,7 +427,7 @@ So La Si Si Si Si La Si La So
             createTime: '2024-02-28',
             description: '精选全球顶级电子音乐，超强节奏，适合运动、开车时聆听。',
             tags: ['电子', '节奏', '运动'],
-            songs: [2, 3, 5, 6]
+            songs: [2, 3, 5, 6, 9, 10]
         },
         {
             id: 6,
@@ -319,7 +439,21 @@ So La Si Si Si Si La Si La So
             createTime: '2023-12-01',
             description: '收藏的喜欢的音乐，随时想听就听。',
             tags: ['收藏', '喜欢'],
-            songs: [1, 2, 3, 4, 5, 6]
+            songs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            isFavorite: true
+        },
+        {
+            id: 7,
+            name: '每日推荐',
+            cover: 'https://picsum.photos/300/300?random=207',
+            author: 'izmusic官方',
+            playCount: 568200,
+            songCount: 30,
+            createTime: '2024-04-25',
+            description: '根据你的音乐口味，每天为你推荐30首好歌。',
+            tags: ['推荐', '每日', '精选'],
+            songs: [1, 3, 5, 7, 9, 2, 4, 6, 8, 10],
+            isDaily: true
         }
     ],
 
@@ -394,8 +528,8 @@ So La Si Si Si Si La Si La So
             follow: 256,
             fans: 128
         },
-        recentPlay: [1, 3, 5, 2, 4],
-        favoriteSongs: [1, 4, 6],
+        recentPlay: [1, 3, 5, 2, 4, 7, 9],
+        favoriteSongs: [1, 4, 6, 8, 9, 10],
         myPlaylists: [1, 2, 6]
     },
 
@@ -481,15 +615,28 @@ So La Si Si Si Si La Si La So
                 time: '2024-03-20',
                 isLiked: false,
                 replies: []
+            },
+            {
+                id: 3,
+                songId: 3,
+                user: {
+                    name: '游戏爱好者',
+                    avatar: 'https://picsum.photos/80/80?random=504'
+                },
+                content: '《孤勇者》真的太燃了！每次听到这首歌都能感受到那种不屈服于命运的力量。陈奕迅的演唱也非常到位，把那种孤独又坚强的情感表达得淋漓尽致。',
+                likeCount: 15689,
+                time: '2024-02-28',
+                isLiked: false,
+                replies: []
             }
         ],
         newest: [
             {
-                id: 3,
+                id: 4,
                 songId: 1,
                 user: {
                     name: '新手听众',
-                    avatar: 'https://picsum.photos/80/80?random=504'
+                    avatar: 'https://picsum.photos/80/80?random=505'
                 },
                 content: '第一次听这首歌，旋律真的太美了！',
                 likeCount: 12,
@@ -498,11 +645,11 @@ So La Si Si Si Si La Si La So
                 replies: []
             },
             {
-                id: 4,
+                id: 5,
                 songId: 1,
                 user: {
                     name: '深夜听歌',
-                    avatar: 'https://picsum.photos/80/80?random=505'
+                    avatar: 'https://picsum.photos/80/80?random=506'
                 },
                 content: '深夜听这首歌，莫名的伤感涌上心头...',
                 likeCount: 56,
@@ -510,6 +657,40 @@ So La Si Si Si Si La Si La So
                 isLiked: false,
                 replies: []
             }
+        ]
+    },
+
+    rankLists: {
+        hot: [
+            { songId: 3, rank: 1, change: 'up', playCount: 5682000 },
+            { songId: 9, rank: 2, change: 'down', playCount: 4568000 },
+            { songId: 1, rank: 3, change: 'same', playCount: 3852000 },
+            { songId: 10, rank: 4, change: 'up', playCount: 2985000 },
+            { songId: 7, rank: 5, change: 'up', playCount: 2568000 },
+            { songId: 4, rank: 6, change: 'down', playCount: 2156000 },
+            { songId: 8, rank: 7, change: 'new', playCount: 1852000 },
+            { songId: 2, rank: 8, change: 'down', playCount: 1568000 },
+            { songId: 5, rank: 9, change: 'up', playCount: 1256000 },
+            { songId: 6, rank: 10, change: 'down', playCount: 985000 }
+        ],
+        new: [
+            { songId: 9, rank: 1, change: 'new', playCount: 856000 },
+            { songId: 10, rank: 2, change: 'new', playCount: 752000 },
+            { songId: 3, rank: 3, change: 'down', playCount: 658000 },
+            { songId: 7, rank: 4, change: 'new', playCount: 556000 },
+            { songId: 8, rank: 5, change: 'new', playCount: 452000 },
+            { songId: 1, rank: 6, change: 'down', playCount: 358000 },
+            { songId: 2, rank: 7, change: 'new', playCount: 256000 },
+            { songId: 4, rank: 8, change: 'down', playCount: 152000 },
+            { songId: 5, rank: 9, change: 'new', playCount: 86000 },
+            { songId: 6, rank: 10, change: 'down', playCount: 52000 }
+        ],
+        original: [
+            { songId: 1, rank: 1, change: 'same', playCount: 3568000 },
+            { songId: 7, rank: 2, change: 'up', playCount: 2985000 },
+            { songId: 8, rank: 3, change: 'up', playCount: 2568000 },
+            { songId: 6, rank: 4, change: 'down', playCount: 2156000 },
+            { songId: 4, rank: 5, change: 'same', playCount: 1852000 }
         ]
     },
 
@@ -542,6 +723,56 @@ So La Si Si Si Si La Si La So
         return this.comments.newest.filter(c => c.songId === songId);
     },
 
+    getFavoriteSongs() {
+        return this.user.favoriteSongs.map(id => this.getSongById(id)).filter(Boolean);
+    },
+
+    getRecentPlaySongs() {
+        return this.user.recentPlay.map(id => this.getSongById(id)).filter(Boolean);
+    },
+
+    getDailyRecommendSongs() {
+        const dailyPlaylist = this.playlists.find(p => p.isDaily);
+        if (dailyPlaylist) {
+            return this.getPlaylistSongs(dailyPlaylist.id);
+        }
+        return this.songs.slice(0, 10);
+    },
+
+    getRankList(type = 'hot') {
+        const rankList = this.rankLists[type] || [];
+        return rankList.map(item => ({
+            ...item,
+            song: this.getSongById(item.songId)
+        }));
+    },
+
+    isFavoriteSong(songId) {
+        return this.user.favoriteSongs.includes(songId);
+    },
+
+    toggleFavoriteSong(songId) {
+        const index = this.user.favoriteSongs.indexOf(songId);
+        if (index > -1) {
+            this.user.favoriteSongs.splice(index, 1);
+            return false;
+        } else {
+            this.user.favoriteSongs.unshift(songId);
+            return true;
+        }
+    },
+
+    addToRecentPlay(songId) {
+        const index = this.user.recentPlay.indexOf(songId);
+        if (index > -1) {
+            this.user.recentPlay.splice(index, 1);
+        }
+        this.user.recentPlay.unshift(songId);
+        if (this.user.recentPlay.length > 20) {
+            this.user.recentPlay.pop();
+        }
+    },
+
     formatPlayCount(count) {
         if (count >= 100000000) {
             return (count / 100000000).toFixed(1) + '亿';
@@ -555,5 +786,31 @@ So La Si Si Si Si La Si La So
         const min = Math.floor(seconds / 60);
         const sec = seconds % 60;
         return `${min}:${sec.toString().padStart(2, '0')}`;
+    },
+
+    getRankChangeIcon(change) {
+        switch (change) {
+            case 'up':
+                return 'fa-arrow-up';
+            case 'down':
+                return 'fa-arrow-down';
+            case 'new':
+                return 'fa-certificate';
+            default:
+                return 'fa-minus';
+        }
+    },
+
+    getRankChangeColor(change) {
+        switch (change) {
+            case 'up':
+                return '#52c41a';
+            case 'down':
+                return '#ff4d4f';
+            case 'new':
+                return '#faad14';
+            default:
+                return '#999';
+        }
     }
 };
