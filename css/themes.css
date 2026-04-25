@@ -1,0 +1,112 @@
+/* ============================================
+   izmusic 主题系统 - CSS变量定义
+   支持：白色主题、暗黑主题、纯黑主题
+   ============================================ */
+
+/* 主题变量定义 */
+:root {
+    --primary-color: #ec4141;
+    --primary-hover: #ff4d4d;
+    --primary-light: rgba(236, 65, 65, 0.1);
+    --primary-dark: rgba(236, 65, 65, 0.2);
+}
+
+/* ============================================
+   暗黑主题 (默认)
+   ============================================ */
+html.theme-dark,
+html {
+    --bg-primary: #0d0d0d;
+    --bg-secondary: #121212;
+    --bg-tertiary: #151515;
+    --bg-header: #1a1a1a;
+    --bg-card: #1a1a1a;
+    --bg-hover: rgba(255, 255, 255, 0.05);
+    --bg-input: #252525;
+    --bg-overlay: rgba(0, 0, 0, 0.7);
+    --bg-gradient-start: #1a1a1a;
+    --bg-gradient-end: #0d0d0d;
+    
+    --text-primary: #ffffff;
+    --text-secondary: #e0e0e0;
+    --text-tertiary: #a0a0a0;
+    --text-muted: #666666;
+    --text-placeholder: #808080;
+    
+    --border-color: #2a2a2a;
+    --border-light: #333333;
+    --border-dark: #1a1a1a;
+    
+    --scrollbar-track: #1a1a1a;
+    --scrollbar-thumb: #333333;
+    --scrollbar-hover: var(--primary-color);
+    
+    --progress-bg: #333333;
+    --shadow-color: rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   白色主题
+   ============================================ */
+html.theme-light {
+    --bg-primary: #f5f5f5;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #fafafa;
+    --bg-header: #ffffff;
+    --bg-card: #ffffff;
+    --bg-hover: rgba(0, 0, 0, 0.05);
+    --bg-input: #f0f0f0;
+    --bg-overlay: rgba(0, 0, 0, 0.5);
+    --bg-gradient-start: #ffffff;
+    --bg-gradient-end: #f5f5f5;
+    
+    --text-primary: #000000;
+    --text-secondary: #333333;
+    --text-tertiary: #666666;
+    --text-muted: #999999;
+    --text-placeholder: #aaaaaa;
+    
+    --border-color: #e5e5e5;
+    --border-light: #f0f0f0;
+    --border-dark: #dddddd;
+    
+    --scrollbar-track: #f0f0f0;
+    --scrollbar-thumb: #cccccc;
+    --scrollbar-hover: var(--primary-color);
+    
+    --progress-bg: #e0e0e0;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+}
+
+/* ============================================
+   纯黑主题 (AMOLED优化)
+   ============================================ */
+html.theme-black {
+    --bg-primary: #000000;
+    --bg-secondary: #0a0a0a;
+    --bg-tertiary: #0d0d0d;
+    --bg-header: #0f0f0f;
+    --bg-card: #111111;
+    --bg-hover: rgba(255, 255, 255, 0.03);
+    --bg-input: #1a1a1a;
+    --bg-overlay: rgba(0, 0, 0, 0.8);
+    --bg-gradient-start: #0f0f0f;
+    --bg-gradient-end: #000000;
+    
+    --text-primary: #ffffff;
+    --text-secondary: #e0e0e0;
+    --text-tertiary: #a0a0a0;
+    --text-muted: #555555;
+    --text-placeholder: #666666;
+    
+    --border-color: #222222;
+    --border-light: #2a2a2a;
+    --border-dark: #111111;
+    
+    --scrollbar-track: #0f0f0f;
+    --scrollbar-thumb: #333333;
+    --scrollbar-hover: var(--primary-color);
+    
+    --progress-bg: #2a2a2a;
+    --shadow-color: rgba(0, 0, 0, 0.5);
+}
