@@ -1,136 +1,665 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="dark">
+<html lang="zh-CN" class="theme-dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>izmusic - 仿网易云音乐</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/common.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
         }
         
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        header {
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
         }
         
-        ::-webkit-scrollbar-track {
-            background: #1a1a1a;
+        aside {
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
         }
         
-        ::-webkit-scrollbar-thumb {
-            background: #333;
-            border-radius: 3px;
+        main {
+            background: linear-gradient(to bottom, var(--bg-gradient-start), var(--bg-gradient-end));
         }
         
-        ::-webkit-scrollbar-thumb:hover {
-            background: #ec4141;
+        footer {
+            background-color: var(--bg-header);
+            border-top: 1px solid var(--border-color);
         }
         
-        .playlist-card:hover .play-btn {
+        .card {
+            background-color: var(--bg-card);
+        }
+        
+        .input-field {
+            background-color: var(--bg-input);
+            border-color: var(--border-light);
+            color: var(--text-secondary);
+        }
+        
+        .input-field::placeholder {
+            color: var(--text-placeholder);
+        }
+        
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-tertiary { color: var(--text-tertiary); }
+        .text-muted { color: var(--text-muted); }
+        .bg-primary { background-color: var(--bg-primary); }
+        .bg-secondary { background-color: var(--bg-secondary); }
+        .bg-tertiary { background-color: var(--bg-tertiary); }
+        .bg-card { background-color: var(--bg-card); }
+        .border-theme { border-color: var(--border-color); }
+        .accent-color { color: var(--primary-color); }
+        .accent-bg { background-color: var(--primary-color); }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-hover);
+        }
+        
+        .nav-item.active {
+            color: var(--text-primary);
+            background-color: var(--primary-dark);
+            border-left-color: var(--primary-color);
+        }
+        
+        .playlist-card {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .playlist-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .playlist-card .cover-wrapper {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+        
+        .playlist-card .cover-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .playlist-card:hover .cover-wrapper img {
+            transform: scale(1.05);
+        }
+        
+        .playlist-card .play-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0);
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: 12px;
+            transition: background 0.3s ease;
+        }
+        
+        .playlist-card:hover .play-overlay {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .play-btn-small {
+            width: 44px;
+            height: 44px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .playlist-card:hover .play-btn-small {
             opacity: 1;
             transform: translateY(0);
         }
         
-        .playlist-card:hover img {
+        .play-btn-small:hover {
+            background-color: var(--primary-hover);
             transform: scale(1.05);
         }
         
-        .song-item:hover {
-            background: rgba(236, 65, 65, 0.1);
-        }
-        
-        .nav-item.active {
-            background: rgba(236, 65, 65, 0.2);
-            border-left: 3px solid #ec4141;
-        }
-        
-        .nav-item:hover {
-            background: rgba(255, 255, 255, 0.05);
-        }
-        
-        .progress-bar {
-            appearance: none;
-            height: 4px;
-            background: #333;
-            border-radius: 2px;
+        .song-row {
+            display: grid;
+            grid-template-columns: 40px 1fr 150px 150px 80px;
+            gap: 16px;
+            padding: 12px 20px;
+            align-items: center;
             cursor: pointer;
+            transition: background 0.2s ease;
         }
         
-        .progress-bar::-webkit-slider-thumb {
-            appearance: none;
-            width: 12px;
-            height: 12px;
-            background: #ec4141;
-            border-radius: 50%;
+        .song-row:hover {
+            background-color: var(--primary-light);
+        }
+        
+        .song-row .play-icon {
+            display: none;
+        }
+        
+        .song-row:hover .song-index {
+            display: none;
+        }
+        
+        .song-row:hover .play-icon {
+            display: block;
+            color: var(--primary-color);
+        }
+        
+        .banner-section {
+            position: relative;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+        
+        .banner-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .banner-section .banner-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.7), transparent);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+        }
+        
+        .tab-button {
+            padding: 8px 0 14px 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-tertiary);
+            border-bottom: 2px solid transparent;
             cursor: pointer;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-        
-        .progress-container:hover .progress-bar::-webkit-slider-thumb {
-            opacity: 1;
-        }
-        
-        .volume-bar {
-            appearance: none;
-            height: 4px;
-            background: #333;
-            border-radius: 2px;
-            cursor: pointer;
-        }
-        
-        .volume-bar::-webkit-slider-thumb {
-            appearance: none;
-            width: 10px;
-            height: 10px;
-            background: #ec4141;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-        
-        .search-input:focus {
-            border-color: #ec4141;
-        }
-        
-        .tab-btn.active {
-            color: #ec4141;
-            border-bottom: 2px solid #ec4141;
-        }
-        
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        
-        .spinning {
-            animation: spin 10s linear infinite;
-        }
-        
-        .menu-dropdown {
-            transform-origin: top;
             transition: all 0.2s ease;
         }
         
-        .text-shadow {
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        .tab-button:hover {
+            color: var(--text-primary);
+        }
+        
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .view-more {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .view-more:hover {
+            color: var(--primary-color);
+        }
+        
+        .singer-card {
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .singer-card .avatar-wrapper {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        
+        .singer-card .avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .singer-card:hover .avatar-wrapper img {
+            transform: scale(1.05);
+        }
+        
+        .singer-card .play-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: 8px;
+        }
+        
+        .singer-card .play-btn-small {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .singer-card .play-btn-small i {
+            font-size: 10px;
+        }
+        
+        .singer-card:hover .play-btn-small {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .control-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            transition: color 0.2s ease;
+            border-radius: 50%;
+        }
+        
+        .control-btn:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-hover);
+        }
+        
+        .play-btn-main {
+            width: 40px;
+            height: 40px;
+            background-color: var(--text-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .play-btn-main:hover {
+            transform: scale(1.05);
+        }
+        
+        .play-btn-main i {
+            color: var(--bg-card);
+            font-size: 14px;
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+        
+        .back-btn:hover {
+            background-color: var(--bg-hover);
+        }
+        
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .playlist-detail-header {
+            display: flex;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .playlist-detail-cover {
+            width: 200px;
+            height: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        
+        .playlist-detail-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .playlist-detail-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        
+        .playlist-type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background-color: var(--primary-dark);
+            color: var(--primary-color);
+            font-size: 12px;
+            border-radius: 2px;
+            margin-bottom: 12px;
+            width: fit-content;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .action-btn.primary:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        .action-btn.secondary {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .action-btn.secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .song-detail-layout {
+            display: flex;
+            gap: 40px;
+        }
+        
+        .song-cover-large {
+            width: 300px;
+            height: 300px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .song-cover-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .song-info-section {
+            flex: 1;
+        }
+        
+        .lyric-container {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 16px;
+            border-radius: 8px;
+            background-color: var(--bg-tertiary);
+        }
+        
+        .comments-section {
+            margin-top: 40px;
+        }
+        
+        .comment-tabs {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .comment-tab {
+            padding: 8px 0 16px 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+        
+        .comment-tab:hover {
+            color: var(--text-primary);
+        }
+        
+        .comment-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .user-profile-header {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            margin-bottom: 32px;
+            padding: 24px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary-dark), transparent);
+        }
+        
+        .user-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid var(--primary-color);
+            flex-shrink: 0;
+        }
+        
+        .user-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 16px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .notification-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .notification-item:hover {
+            background-color: var(--bg-hover);
+        }
+        
+        .notification-item.unread {
+            background-color: var(--primary-light);
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary-dark);
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+        
+        .unread-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            flex-shrink: 0;
+        }
+        
+        .theme-dropdown-wrapper {
+            position: relative;
+        }
+        
+        .vip-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: linear-gradient(90deg, #f5a623, #f76b1c);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 4px;
+        }
+        
+        .comment-input-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 16px;
+            border-radius: 8px;
+            background-color: var(--bg-tertiary);
+        }
+        
+        .comment-input {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+        
+        .comment-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .comment-input::placeholder {
+            color: var(--text-placeholder);
+        }
+        
+        .submit-comment-btn {
+            padding: 10px 24px;
+            border-radius: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        
+        .submit-comment-btn:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
         }
     </style>
 </head>
-<body class="bg-[#0d0d0d] text-gray-200 font-sans overflow-hidden">
-    <div class="flex flex-col h-screen">
+<body>
+    <div class="app-container">
         <!-- 顶部导航栏 -->
-        <header class="bg-[#1a1a1a] border-b border-gray-800 h-14 flex items-center justify-between px-6 shrink-0">
+        <header class="h-14 flex items-center justify-between px-6 shrink-0">
             <!-- Logo -->
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-[#ec4141] rounded-full flex items-center justify-center">
+                <div class="w-8 h-8 accent-bg rounded-full flex-center">
                     <i class="fas fa-music text-white text-sm"></i>
                 </div>
-                <span class="text-xl font-bold text-white">izmusic</span>
+                <span class="text-xl font-bold text-primary">izmusic</span>
             </div>
             
             <!-- 搜索框 -->
@@ -139,27 +668,48 @@
                     <input 
                         type="text" 
                         placeholder="搜索音乐、歌手、歌词..." 
-                        class="search-input w-full bg-[#252525] border border-gray-700 rounded-full py-2 px-5 pl-10 text-sm text-gray-200 placeholder-gray-500 focus:outline-none transition-colors"
+                        class="input-field w-full rounded-full py-2 px-5 pl-10 text-sm focus:outline-none transition-colors"
                     >
-                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-muted"></i>
                 </div>
             </div>
             
             <!-- 右侧操作 -->
             <div class="flex items-center gap-4">
-                <button class="w-8 h-8 hover:bg-gray-700 rounded-full flex items-center justify-center transition-colors">
-                    <i class="fas fa-cog text-gray-400"></i>
-                </button>
-                <button class="w-8 h-8 hover:bg-gray-700 rounded-full flex items-center justify-center transition-colors relative">
-                    <i class="fas fa-bell text-gray-400"></i>
-                    <span class="absolute top-1 right-1 w-2 h-2 bg-[#ec4141] rounded-full"></span>
-                </button>
-                <div class="flex items-center gap-2 cursor-pointer hover:bg-gray-700 px-3 py-1.5 rounded-full transition-colors">
-                    <div class="w-7 h-7 bg-gradient-to-br from-[#ec4141] to-pink-500 rounded-full flex items-center justify-center">
-                        <i class="fas fa-user text-white text-xs"></i>
+                <!-- 主题切换 -->
+                <div class="theme-dropdown-wrapper">
+                    <button id="themeBtn" class="control-btn" title="切换主题">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div id="themeDropdown" class="theme-dropdown hidden">
+                        <div class="theme-option active" data-theme="dark">
+                            <span class="theme-dot dark"></span>
+                            <span class="text-sm">暗黑模式</span>
+                        </div>
+                        <div class="theme-option" data-theme="light">
+                            <span class="theme-dot light"></span>
+                            <span class="text-sm">浅色模式</span>
+                        </div>
+                        <div class="theme-option" data-theme="black">
+                            <span class="theme-dot black"></span>
+                            <span class="text-sm">纯黑模式</span>
+                        </div>
                     </div>
-                    <span class="text-sm text-gray-300">用户</span>
-                    <i class="fas fa-chevron-down text-gray-500 text-xs"></i>
+                </div>
+                
+                <!-- 消息通知 -->
+                <button class="control-btn relative" data-view="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge absolute -top-1 -right-1 w-5 h-5 accent-bg text-white text-xs rounded-full flex-center" style="display: none;">0</span>
+                </button>
+                
+                <!-- 用户 -->
+                <div class="flex items-center gap-2 cursor-pointer hover:bg-hover px-3 py-1.5 rounded-full transition-colors" data-view="user">
+                    <div class="w-7 h-7 rounded-full overflow-hidden">
+                        <img src="https://picsum.photos/80/80?random=401" alt="" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-sm text-secondary">用户</span>
+                    <i class="fas fa-chevron-down text-muted text-xs"></i>
                 </div>
             </div>
         </header>
@@ -167,46 +717,46 @@
         <!-- 主内容区 -->
         <div class="flex flex-1 overflow-hidden">
             <!-- 左侧边栏 -->
-            <aside class="w-56 bg-[#121212] border-r border-gray-800 flex flex-col shrink-0">
+            <aside class="w-56 flex flex-col shrink-0">
                 <!-- 主导航 -->
                 <nav class="py-4">
                     <div class="px-4 mb-2">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider">发现音乐</span>
+                        <span class="text-xs text-muted uppercase tracking-wider">发现音乐</span>
                     </div>
-                    <div class="space-y-1">
-                        <a href="#" class="nav-item active flex items-center gap-3 px-4 py-2.5 text-gray-300 hover:text-white transition-colors">
+                    <div class="space-y-0.5">
+                        <a class="nav-item active" data-view="home">
                             <i class="fas fa-home w-5 text-center"></i>
                             <span>推荐</span>
                         </a>
-                        <a href="#" class="nav-item flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white transition-colors">
+                        <a class="nav-item">
                             <i class="fas fa-fire w-5 text-center"></i>
                             <span>排行榜</span>
                         </a>
-                        <a href="#" class="nav-item flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white transition-colors">
+                        <a class="nav-item">
                             <i class="fas fa-list w-5 text-center"></i>
                             <span>歌单</span>
                         </a>
-                        <a href="#" class="nav-item flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white transition-colors">
+                        <a class="nav-item">
                             <i class="fas fa-podcast w-5 text-center"></i>
                             <span>播客</span>
                         </a>
                     </div>
                 </nav>
                 
-                <nav class="py-4 border-t border-gray-800">
+                <nav class="py-4 border-t border-theme">
                     <div class="px-4 mb-2">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider">我的音乐</span>
+                        <span class="text-xs text-muted uppercase tracking-wider">我的音乐</span>
                     </div>
-                    <div class="space-y-1">
-                        <a href="#" class="nav-item flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white transition-colors">
+                    <div class="space-y-0.5">
+                        <a class="nav-item" data-playlist="6">
                             <i class="fas fa-heart w-5 text-center"></i>
                             <span>我喜欢的音乐</span>
                         </a>
-                        <a href="#" class="nav-item flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white transition-colors">
+                        <a class="nav-item">
                             <i class="fas fa-history w-5 text-center"></i>
                             <span>最近播放</span>
                         </a>
-                        <a href="#" class="nav-item flex items-center gap-3 px-4 py-2.5 text-gray-400 hover:text-white transition-colors">
+                        <a class="nav-item">
                             <i class="fas fa-cloud w-5 text-center"></i>
                             <span>我的云盘</span>
                         </a>
@@ -214,453 +764,597 @@
                 </nav>
                 
                 <!-- 我的歌单 -->
-                <div class="flex-1 flex flex-col min-h-0 border-t border-gray-800">
+                <div class="flex-1 flex flex-col min-h-0 border-t border-theme">
                     <div class="flex items-center justify-between px-4 py-3">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider">我的歌单</span>
-                        <button class="w-6 h-6 hover:bg-gray-700 rounded flex items-center justify-center transition-colors">
-                            <i class="fas fa-plus text-gray-500 text-xs"></i>
+                        <span class="text-xs text-muted uppercase tracking-wider">我的歌单</span>
+                        <button class="control-btn" style="width: 24px; height: 24px;">
+                            <i class="fas fa-plus text-xs"></i>
                         </button>
                     </div>
                     <div class="flex-1 overflow-y-auto px-2 pb-2">
                         <div class="space-y-1">
-                            <a href="#" class="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-gray-800 transition-colors group">
-                                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#ec4141] to-orange-500 flex items-center justify-center shrink-0">
-                                    <i class="fas fa-heart text-white text-sm"></i>
+                            <div class="flex items-center gap-3 px-2 py-2 rounded-md cursor-pointer transition-colors hover:bg-hover" data-playlist="1">
+                                <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                                    <img src="https://picsum.photos/80/80?random=201" alt="" class="w-full h-full object-cover">
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="text-sm text-gray-300 truncate group-hover:text-white">我喜欢的音乐</div>
-                                    <div class="text-xs text-gray-500">128 首歌曲</div>
+                                    <div class="text-sm text-secondary truncate hover:text-primary">治愈纯音乐</div>
+                                    <div class="text-xs text-muted">35 首歌曲</div>
                                 </div>
-                            </a>
-                            <a href="#" class="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-gray-800 transition-colors group">
-                                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center shrink-0 overflow-hidden">
-                                    <img src="https://picsum.photos/80/80?random=1" alt="" class="w-full h-full object-cover">
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-sm text-gray-300 truncate group-hover:text-white">深夜治愈歌单</div>
-                                    <div class="text-xs text-gray-500">45 首歌曲</div>
-                                </div>
-                            </a>
-                            <a href="#" class="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-gray-800 transition-colors group">
-                                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500 to-teal-500 flex items-center justify-center shrink-0 overflow-hidden">
-                                    <img src="https://picsum.photos/80/80?random=2" alt="" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex items-center gap-3 px-2 py-2 rounded-md cursor-pointer transition-colors hover:bg-hover" data-playlist="2">
+                                <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                                    <img src="https://picsum.photos/80/80?random=202" alt="" class="w-full h-full object-cover">
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="text-sm text-gray-300 truncate group-hover:text-white">运动健身必备</div>
-                                    <div class="text-xs text-gray-500">32 首歌曲</div>
+                                    <div class="text-sm text-secondary truncate hover:text-primary">华语经典</div>
+                                    <div class="text-xs text-muted">50 首歌曲</div>
                                 </div>
-                            </a>
-                            <a href="#" class="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-gray-800 transition-colors group">
-                                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shrink-0 overflow-hidden">
-                                    <img src="https://picsum.photos/80/80?random=3" alt="" class="w-full h-full object-cover">
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-sm text-gray-300 truncate group-hover:text-white">经典老歌回忆</div>
-                                    <div class="text-xs text-gray-500">67 首歌曲</div>
-                                </div>
-                            </a>
-                            <a href="#" class="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-gray-800 transition-colors group">
-                                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center shrink-0 overflow-hidden">
-                                    <img src="https://picsum.photos/80/80?random=4" alt="" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex items-center gap-3 px-2 py-2 rounded-md cursor-pointer transition-colors hover:bg-hover" data-playlist="4">
+                                <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                                    <img src="https://picsum.photos/80/80?random=204" alt="" class="w-full h-full object-cover">
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="text-sm text-gray-300 truncate group-hover:text-white">流行热歌榜</div>
-                                    <div class="text-xs text-gray-500">50 首歌曲</div>
+                                    <div class="text-sm text-secondary truncate hover:text-primary">助眠音乐</div>
+                                    <div class="text-xs text-muted">60 首歌曲</div>
                                 </div>
-                            </a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </aside>
             
             <!-- 中间内容区 -->
-            <main class="flex-1 overflow-y-auto bg-gradient-to-b from-[#1a1a1a] to-[#0d0d0d]">
-                <!-- 内容容器 -->
+            <main class="flex-1 overflow-y-auto">
                 <div class="max-w-6xl mx-auto p-6">
-                    <!-- 轮播区域 -->
-                    <div class="relative rounded-xl overflow-hidden mb-8 h-52 group">
-                        <img src="https://picsum.photos/1200/300?random=10" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent"></div>
-                        <div class="absolute inset-0 flex items-center px-10">
-                            <div class="max-w-md">
-                                <h2 class="text-3xl font-bold text-white mb-3 text-shadow">每日推荐</h2>
-                                <p class="text-gray-300 text-sm mb-4">根据你的音乐口味，每天为你推荐30首好歌</p>
-                                <button class="bg-[#ec4141] hover:bg-[#ff4d4d] text-white px-6 py-2.5 rounded-full text-sm font-medium transition-colors flex items-center gap-2">
-                                    <i class="fas fa-play"></i>
-                                    立即播放
-                                </button>
-                            </div>
-                        </div>
-                    </div>
                     
-                    <!-- 标签页 -->
-                    <div class="flex items-center gap-6 mb-6 border-b border-gray-800">
-                        <button class="tab-btn active pb-3 text-sm font-medium transition-colors">为你推荐</button>
-                        <button class="tab-btn pb-3 text-sm font-medium text-gray-400 hover:text-white transition-colors">最新音乐</button>
-                        <button class="tab-btn pb-3 text-sm font-medium text-gray-400 hover:text-white transition-colors">热门歌单</button>
-                        <button class="tab-btn pb-3 text-sm font-medium text-gray-400 hover:text-white transition-colors">新碟上架</button>
-                    </div>
-                    
-                    <!-- 推荐歌单 -->
-                    <section class="mb-10">
-                        <div class="flex items-center justify-between mb-5">
-                            <h3 class="text-xl font-bold text-white">推荐歌单</h3>
-                            <a href="#" class="text-sm text-gray-400 hover:text-[#ec4141] transition-colors flex items-center gap-1">
-                                查看更多
-                                <i class="fas fa-chevron-right text-xs"></i>
-                            </a>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
-                            <!-- 歌单卡片 1 -->
-                            <div class="playlist-card group cursor-pointer">
-                                <div class="relative rounded-lg overflow-hidden mb-3 aspect-square">
-                                    <img src="https://picsum.photos/300/300?random=20" alt="" class="w-full h-full object-cover transition-transform duration-300">
-                                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors"></div>
-                                    <div class="absolute bottom-2 right-2 play-btn opacity-0 translate-y-2 transition-all duration-300">
-                                        <button class="w-11 h-11 bg-[#ec4141] rounded-full flex items-center justify-center shadow-lg hover:bg-[#ff4d4d] hover:scale-105 transition-all">
-                                            <i class="fas fa-play text-white text-sm ml-0.5"></i>
-                                        </button>
-                                    </div>
-                                    <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs flex items-center gap-1">
-                                        <i class="fas fa-play text-[10px]"></i>
-                                        <span>12.5万</span>
-                                    </div>
+                    <!-- ============================================
+                         首页视图
+                         ============================================ -->
+                    <div id="view-home" class="view-container active">
+                        <!-- 轮播区域 -->
+                        <div class="banner-section">
+                            <img src="https://picsum.photos/1200/300?random=10" alt="" class="img-zoom">
+                            <div class="banner-overlay">
+                                <div>
+                                    <h2 class="text-3xl font-bold text-white mb-3 text-shadow">每日推荐</h2>
+                                    <p class="text-gray-300 text-sm mb-4">根据你的音乐口味，每天为你推荐30首好歌</p>
+                                    <button class="accent-bg hover:bg-[#ff4d4d] text-white px-6 py-2.5 rounded-full text-sm font-medium transition-colors flex items-center gap-2">
+                                        <i class="fas fa-play"></i>
+                                        立即播放
+                                    </button>
                                 </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors line-clamp-2">那些治愈心灵的纯音乐精选</p>
                             </div>
-                            
-                            <!-- 歌单卡片 2 -->
-                            <div class="playlist-card group cursor-pointer">
-                                <div class="relative rounded-lg overflow-hidden mb-3 aspect-square">
-                                    <img src="https://picsum.photos/300/300?random=21" alt="" class="w-full h-full object-cover transition-transform duration-300">
-                                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors"></div>
-                                    <div class="absolute bottom-2 right-2 play-btn opacity-0 translate-y-2 transition-all duration-300">
-                                        <button class="w-11 h-11 bg-[#ec4141] rounded-full flex items-center justify-center shadow-lg hover:bg-[#ff4d4d] hover:scale-105 transition-all">
-                                            <i class="fas fa-play text-white text-sm ml-0.5"></i>
-                                        </button>
-                                    </div>
-                                    <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs flex items-center gap-1">
-                                        <i class="fas fa-play text-[10px]"></i>
-                                        <span>8.3万</span>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors line-clamp-2">华语流行经典精选集</p>
-                            </div>
-                            
-                            <!-- 歌单卡片 3 -->
-                            <div class="playlist-card group cursor-pointer">
-                                <div class="relative rounded-lg overflow-hidden mb-3 aspect-square">
-                                    <img src="https://picsum.photos/300/300?random=22" alt="" class="w-full h-full object-cover transition-transform duration-300">
-                                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors"></div>
-                                    <div class="absolute bottom-2 right-2 play-btn opacity-0 translate-y-2 transition-all duration-300">
-                                        <button class="w-11 h-11 bg-[#ec4141] rounded-full flex items-center justify-center shadow-lg hover:bg-[#ff4d4d] hover:scale-105 transition-all">
-                                            <i class="fas fa-play text-white text-sm ml-0.5"></i>
-                                        </button>
-                                    </div>
-                                    <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs flex items-center gap-1">
-                                        <i class="fas fa-play text-[10px]"></i>
-                                        <span>5.2万</span>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors line-clamp-2">欧美热门歌曲排行榜</p>
-                            </div>
-                            
-                            <!-- 歌单卡片 4 -->
-                            <div class="playlist-card group cursor-pointer">
-                                <div class="relative rounded-lg overflow-hidden mb-3 aspect-square">
-                                    <img src="https://picsum.photos/300/300?random=23" alt="" class="w-full h-full object-cover transition-transform duration-300">
-                                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors"></div>
-                                    <div class="absolute bottom-2 right-2 play-btn opacity-0 translate-y-2 transition-all duration-300">
-                                        <button class="w-11 h-11 bg-[#ec4141] rounded-full flex items-center justify-center shadow-lg hover:bg-[#ff4d4d] hover:scale-105 transition-all">
-                                            <i class="fas fa-play text-white text-sm ml-0.5"></i>
-                                        </button>
-                                    </div>
-                                    <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs flex items-center gap-1">
-                                        <i class="fas fa-play text-[10px]"></i>
-                                        <span>20.1万</span>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors line-clamp-2">轻音乐助眠合集</p>
-                            </div>
-                            
-                            <!-- 歌单卡片 5 -->
-                            <div class="playlist-card group cursor-pointer">
-                                <div class="relative rounded-lg overflow-hidden mb-3 aspect-square">
-                                    <img src="https://picsum.photos/300/300?random=24" alt="" class="w-full h-full object-cover transition-transform duration-300">
-                                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors"></div>
-                                    <div class="absolute bottom-2 right-2 play-btn opacity-0 translate-y-2 transition-all duration-300">
-                                        <button class="w-11 h-11 bg-[#ec4141] rounded-full flex items-center justify-center shadow-lg hover:bg-[#ff4d4d] hover:scale-105 transition-all">
-                                            <i class="fas fa-play text-white text-sm ml-0.5"></i>
-                                        </button>
-                                    </div>
-                                    <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs flex items-center gap-1">
-                                        <i class="fas fa-play text-[10px]"></i>
-                                        <span>15.8万</span>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors line-clamp-2">节奏控 | 电子音乐精选</p>
-                            </div>
-                        </div>
-                    </section>
-                    
-                    <!-- 最新歌曲 -->
-                    <section class="mb-10">
-                        <div class="flex items-center justify-between mb-5">
-                            <h3 class="text-xl font-bold text-white">最新歌曲</h3>
-                            <a href="#" class="text-sm text-gray-400 hover:text-[#ec4141] transition-colors flex items-center gap-1">
-                                查看更多
-                                <i class="fas fa-chevron-right text-xs"></i>
-                            </a>
                         </div>
                         
-                        <div class="bg-[#151515] rounded-xl overflow-hidden">
-                            <!-- 表头 -->
-                            <div class="grid grid-cols-12 gap-4 px-5 py-3 border-b border-gray-800 text-xs text-gray-500">
+                        <!-- 标签页 -->
+                        <div class="flex items-center gap-6 mb-6 border-b border-theme">
+                            <button class="tab-button active">为你推荐</button>
+                            <button class="tab-button">最新音乐</button>
+                            <button class="tab-button">热门歌单</button>
+                            <button class="tab-button">新碟上架</button>
+                        </div>
+                        
+                        <!-- 推荐歌单 -->
+                        <section class="mb-10">
+                            <div class="section-header">
+                                <h3 class="section-title">推荐歌单</h3>
+                                <a class="view-more">
+                                    查看更多
+                                    <i class="fas fa-chevron-right text-xs"></i>
+                                </a>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+                                <div class="playlist-card" data-playlist="1">
+                                    <div class="cover-wrapper">
+                                        <img src="https://picsum.photos/300/300?random=201" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-sm ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs text-white flex items-center gap-1">
+                                            <i class="fas fa-play text-[10px]"></i>
+                                            <span>12.5万</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary mt-3 line-clamp-2">那些治愈心灵的纯音乐精选</p>
+                                </div>
+                                
+                                <div class="playlist-card" data-playlist="2">
+                                    <div class="cover-wrapper">
+                                        <img src="https://picsum.photos/300/300?random=202" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-sm ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs text-white flex items-center gap-1">
+                                            <i class="fas fa-play text-[10px]"></i>
+                                            <span>8.3万</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary mt-3 line-clamp-2">华语流行经典精选集</p>
+                                </div>
+                                
+                                <div class="playlist-card" data-playlist="3">
+                                    <div class="cover-wrapper">
+                                        <img src="https://picsum.photos/300/300?random=203" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-sm ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs text-white flex items-center gap-1">
+                                            <i class="fas fa-play text-[10px]"></i>
+                                            <span>5.2万</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary mt-3 line-clamp-2">欧美热门歌曲排行榜</p>
+                                </div>
+                                
+                                <div class="playlist-card" data-playlist="4">
+                                    <div class="cover-wrapper">
+                                        <img src="https://picsum.photos/300/300?random=204" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-sm ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs text-white flex items-center gap-1">
+                                            <i class="fas fa-play text-[10px]"></i>
+                                            <span>20.1万</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary mt-3 line-clamp-2">轻音乐助眠合集</p>
+                                </div>
+                                
+                                <div class="playlist-card" data-playlist="5">
+                                    <div class="cover-wrapper">
+                                        <img src="https://picsum.photos/300/300?random=205" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-sm ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="absolute top-2 right-2 bg-black/60 px-2 py-0.5 rounded-full text-xs text-white flex items-center gap-1">
+                                            <i class="fas fa-play text-[10px]"></i>
+                                            <span>15.8万</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary mt-3 line-clamp-2">节奏控 | 电子音乐精选</p>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- 最新歌曲 -->
+                        <section class="mb-10">
+                            <div class="section-header">
+                                <h3 class="section-title">最新歌曲</h3>
+                                <a class="view-more">
+                                    查看更多
+                                    <i class="fas fa-chevron-right text-xs"></i>
+                                </a>
+                            </div>
+                            
+                            <div class="card rounded-xl overflow-hidden">
+                                <!-- 表头 -->
+                                <div class="grid grid-cols-12 gap-4 px-5 py-3 border-b border-theme text-xs text-muted">
+                                    <div class="col-span-1">#</div>
+                                    <div class="col-span-5">歌曲</div>
+                                    <div class="col-span-3">歌手</div>
+                                    <div class="col-span-2">专辑</div>
+                                    <div class="col-span-1 text-center"><i class="fas fa-clock"></i></div>
+                                </div>
+                                
+                                <!-- 歌曲列表 -->
+                                <div class="divide-y divide-theme/50">
+                                    <div class="song-row" onclick="Player.playSongById(1);">
+                                        <div class="text-center">
+                                            <span class="song-index text-muted text-sm">01</span>
+                                            <i class="play-icon fas fa-play text-sm"></i>
+                                        </div>
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded overflow-hidden shrink-0">
+                                                <img src="https://picsum.photos/60/60?random=101" alt="" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="text-sm text-secondary truncate">晴天</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-sm text-tertiary truncate">周杰伦</div>
+                                        <div class="text-sm text-tertiary truncate">叶惠美</div>
+                                        <div class="text-center text-xs text-muted">4:32</div>
+                                    </div>
+                                    
+                                    <div class="song-row" onclick="Player.playSongById(2);">
+                                        <div class="text-center">
+                                            <span class="song-index text-muted text-sm">02</span>
+                                            <i class="play-icon fas fa-play text-sm"></i>
+                                        </div>
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded overflow-hidden shrink-0">
+                                                <img src="https://picsum.photos/60/60?random=102" alt="" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="text-sm text-secondary truncate">起风了</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-sm text-tertiary truncate">买辣椒也用券</div>
+                                        <div class="text-sm text-tertiary truncate">起风了</div>
+                                        <div class="text-center text-xs text-muted">5:21</div>
+                                    </div>
+                                    
+                                    <div class="song-row" onclick="Player.playSongById(3);">
+                                        <div class="text-center">
+                                            <span class="song-index text-muted text-sm">03</span>
+                                            <i class="play-icon fas fa-play text-sm"></i>
+                                        </div>
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded overflow-hidden shrink-0">
+                                                <img src="https://picsum.photos/60/60?random=103" alt="" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="text-sm text-secondary truncate">孤勇者</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-sm text-tertiary truncate">陈奕迅</div>
+                                        <div class="text-sm text-tertiary truncate">孤勇者</div>
+                                        <div class="text-center text-xs text-muted">4:16</div>
+                                    </div>
+                                    
+                                    <div class="song-row" onclick="Player.playSongById(4);">
+                                        <div class="text-center">
+                                            <span class="song-index text-muted text-sm">04</span>
+                                            <i class="play-icon fas fa-play text-sm"></i>
+                                        </div>
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded overflow-hidden shrink-0">
+                                                <img src="https://picsum.photos/60/60?random=104" alt="" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="text-sm text-secondary truncate">稻香</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-sm text-tertiary truncate">周杰伦</div>
+                                        <div class="text-sm text-tertiary truncate">魔杰座</div>
+                                        <div class="text-center text-xs text-muted">3:43</div>
+                                    </div>
+                                    
+                                    <div class="song-row" onclick="Player.playSongById(5);">
+                                        <div class="text-center">
+                                            <span class="song-index text-muted text-sm">05</span>
+                                            <i class="play-icon fas fa-play text-sm"></i>
+                                        </div>
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded overflow-hidden shrink-0">
+                                                <img src="https://picsum.photos/60/60?random=105" alt="" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="text-sm text-secondary truncate">光年之外</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-sm text-tertiary truncate">邓紫棋</div>
+                                        <div class="text-sm text-tertiary truncate">光年之外</div>
+                                        <div class="text-center text-xs text-muted">4:28</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- 热门歌手 -->
+                        <section class="mb-10">
+                            <div class="section-header">
+                                <h3 class="section-title">热门歌手</h3>
+                                <a class="view-more">
+                                    查看更多
+                                    <i class="fas fa-chevron-right text-xs"></i>
+                                </a>
+                            </div>
+                            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-6">
+                                <div class="singer-card">
+                                    <div class="avatar-wrapper">
+                                        <img src="https://picsum.photos/200/200?random=301" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-xs ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary">周杰伦</p>
+                                </div>
+                                
+                                <div class="singer-card">
+                                    <div class="avatar-wrapper">
+                                        <img src="https://picsum.photos/200/200?random=302" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-xs ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary">林俊杰</p>
+                                </div>
+                                
+                                <div class="singer-card">
+                                    <div class="avatar-wrapper">
+                                        <img src="https://picsum.photos/200/200?random=303" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-xs ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary">陈奕迅</p>
+                                </div>
+                                
+                                <div class="singer-card">
+                                    <div class="avatar-wrapper">
+                                        <img src="https://picsum.photos/200/200?random=304" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-xs ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary">薛之谦</p>
+                                </div>
+                                
+                                <div class="singer-card">
+                                    <div class="avatar-wrapper">
+                                        <img src="https://picsum.photos/200/200?random=305" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-xs ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary">邓紫棋</p>
+                                </div>
+                                
+                                <div class="singer-card">
+                                    <div class="avatar-wrapper">
+                                        <img src="https://picsum.photos/200/200?random=306" alt="">
+                                        <div class="play-overlay">
+                                            <div class="play-btn-small">
+                                                <i class="fas fa-play text-white text-xs ml-0.5"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm text-secondary">华晨宇</p>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    
+                    <!-- ============================================
+                         歌单详情视图
+                         ============================================ -->
+                    <div id="view-playlist" class="view-container">
+                        <div class="page-header">
+                            <button class="back-btn">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>返回</span>
+                            </button>
+                        </div>
+                        
+                        <div class="playlist-detail-header">
+                            <div class="playlist-detail-cover">
+                                <img class="playlist-cover" src="" alt="">
+                            </div>
+                            <div class="playlist-detail-info">
+                                <span class="playlist-type-badge">歌单</span>
+                                <h1 class="playlist-title text-2xl font-bold text-primary mb-2"></h1>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-sm text-tertiary">by</span>
+                                    <span class="playlist-author text-sm accent-color"></span>
+                                </div>
+                                <div class="flex items-center gap-4 text-sm text-muted mb-2">
+                                    <span><i class="fas fa-play mr-1"></i><span class="playlist-playcount"></span></span>
+                                    <span class="playlist-songcount"></span>
+                                </div>
+                                <p class="playlist-description text-sm text-tertiary mt-2"></p>
+                                <div class="playlist-tags flex items-center gap-2 mt-3"></div>
+                                <div class="action-buttons">
+                                    <button class="action-btn primary">
+                                        <i class="fas fa-play"></i>
+                                        播放全部
+                                    </button>
+                                    <button class="action-btn secondary">
+                                        <i class="fas fa-plus"></i>
+                                        收藏
+                                    </button>
+                                    <button class="action-btn secondary">
+                                        <i class="fas fa-share"></i>
+                                        分享
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 歌曲列表 -->
+                        <div class="card rounded-xl overflow-hidden">
+                            <div class="grid grid-cols-12 gap-4 px-5 py-3 border-b border-theme text-xs text-muted">
                                 <div class="col-span-1">#</div>
                                 <div class="col-span-5">歌曲</div>
                                 <div class="col-span-3">歌手</div>
                                 <div class="col-span-2">专辑</div>
                                 <div class="col-span-1 text-center"><i class="fas fa-clock"></i></div>
                             </div>
-                            
-                            <!-- 歌曲列表 -->
-                            <div class="divide-y divide-gray-800/50">
-                                <div class="song-item grid grid-cols-12 gap-4 px-5 py-3.5 cursor-pointer items-center group" onclick="playSong(this)">
-                                    <div class="col-span-1 text-gray-500 text-sm group-hover:hidden">01</div>
-                                    <div class="col-span-1 hidden group-hover:block">
-                                        <i class="fas fa-play text-[#ec4141] text-sm"></i>
-                                    </div>
-                                    <div class="col-span-5 flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded overflow-hidden shrink-0">
-                                            <img src="https://picsum.photos/60/60?random=30" alt="" class="w-full h-full object-cover">
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="text-sm text-gray-200 group-hover:text-white truncate">晴天</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-span-3 text-sm text-gray-400 group-hover:text-gray-300 truncate">周杰伦</div>
-                                    <div class="col-span-2 text-sm text-gray-400 group-hover:text-gray-300 truncate">叶惠美</div>
-                                    <div class="col-span-1 text-center">
-                                        <div class="flex items-center justify-center gap-2">
-                                            <span class="text-xs text-gray-500">4:32</span>
-                                            <div class="hidden group-hover:flex gap-1">
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="far fa-heart text-sm"></i>
-                                                </button>
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="fas fa-plus text-sm"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="song-item grid grid-cols-12 gap-4 px-5 py-3.5 cursor-pointer items-center group" onclick="playSong(this)">
-                                    <div class="col-span-1 text-gray-500 text-sm group-hover:hidden">02</div>
-                                    <div class="col-span-1 hidden group-hover:block">
-                                        <i class="fas fa-play text-[#ec4141] text-sm"></i>
-                                    </div>
-                                    <div class="col-span-5 flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded overflow-hidden shrink-0">
-                                            <img src="https://picsum.photos/60/60?random=31" alt="" class="w-full h-full object-cover">
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="text-sm text-gray-200 group-hover:text-white truncate">起风了</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-span-3 text-sm text-gray-400 group-hover:text-gray-300 truncate">买辣椒也用券</div>
-                                    <div class="col-span-2 text-sm text-gray-400 group-hover:text-gray-300 truncate">起风了</div>
-                                    <div class="col-span-1 text-center">
-                                        <div class="flex items-center justify-center gap-2">
-                                            <span class="text-xs text-gray-500">5:21</span>
-                                            <div class="hidden group-hover:flex gap-1">
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="far fa-heart text-sm"></i>
-                                                </button>
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="fas fa-plus text-sm"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="song-item grid grid-cols-12 gap-4 px-5 py-3.5 cursor-pointer items-center group" onclick="playSong(this)">
-                                    <div class="col-span-1 text-gray-500 text-sm group-hover:hidden">03</div>
-                                    <div class="col-span-1 hidden group-hover:block">
-                                        <i class="fas fa-play text-[#ec4141] text-sm"></i>
-                                    </div>
-                                    <div class="col-span-5 flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded overflow-hidden shrink-0">
-                                            <img src="https://picsum.photos/60/60?random=32" alt="" class="w-full h-full object-cover">
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="text-sm text-gray-200 group-hover:text-white truncate">孤勇者</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-span-3 text-sm text-gray-400 group-hover:text-gray-300 truncate">陈奕迅</div>
-                                    <div class="col-span-2 text-sm text-gray-400 group-hover:text-gray-300 truncate">孤勇者</div>
-                                    <div class="col-span-1 text-center">
-                                        <div class="flex items-center justify-center gap-2">
-                                            <span class="text-xs text-gray-500">4:16</span>
-                                            <div class="hidden group-hover:flex gap-1">
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="far fa-heart text-sm"></i>
-                                                </button>
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="fas fa-plus text-sm"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="song-item grid grid-cols-12 gap-4 px-5 py-3.5 cursor-pointer items-center group" onclick="playSong(this)">
-                                    <div class="col-span-1 text-gray-500 text-sm group-hover:hidden">04</div>
-                                    <div class="col-span-1 hidden group-hover:block">
-                                        <i class="fas fa-play text-[#ec4141] text-sm"></i>
-                                    </div>
-                                    <div class="col-span-5 flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded overflow-hidden shrink-0">
-                                            <img src="https://picsum.photos/60/60?random=33" alt="" class="w-full h-full object-cover">
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="text-sm text-gray-200 group-hover:text-white truncate">稻香</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-span-3 text-sm text-gray-400 group-hover:text-gray-300 truncate">周杰伦</div>
-                                    <div class="col-span-2 text-sm text-gray-400 group-hover:text-gray-300 truncate">魔杰座</div>
-                                    <div class="col-span-1 text-center">
-                                        <div class="flex items-center justify-center gap-2">
-                                            <span class="text-xs text-gray-500">3:43</span>
-                                            <div class="hidden group-hover:flex gap-1">
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="far fa-heart text-sm"></i>
-                                                </button>
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="fas fa-plus text-sm"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="song-item grid grid-cols-12 gap-4 px-5 py-3.5 cursor-pointer items-center group" onclick="playSong(this)">
-                                    <div class="col-span-1 text-gray-500 text-sm group-hover:hidden">05</div>
-                                    <div class="col-span-1 hidden group-hover:block">
-                                        <i class="fas fa-play text-[#ec4141] text-sm"></i>
-                                    </div>
-                                    <div class="col-span-5 flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded overflow-hidden shrink-0">
-                                            <img src="https://picsum.photos/60/60?random=34" alt="" class="w-full h-full object-cover">
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="text-sm text-gray-200 group-hover:text-white truncate">光年之外</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-span-3 text-sm text-gray-400 group-hover:text-gray-300 truncate">邓紫棋</div>
-                                    <div class="col-span-2 text-sm text-gray-400 group-hover:text-gray-300 truncate">光年之外</div>
-                                    <div class="col-span-1 text-center">
-                                        <div class="flex items-center justify-center gap-2">
-                                            <span class="text-xs text-gray-500">4:28</span>
-                                            <div class="hidden group-hover:flex gap-1">
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="far fa-heart text-sm"></i>
-                                                </button>
-                                                <button class="w-6 h-6 hover:text-[#ec4141] flex items-center justify-center transition-colors">
-                                                    <i class="fas fa-plus text-sm"></i>
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                            <div class="playlist-songs divide-y divide-theme/50">
+                                <!-- 动态生成 -->
                             </div>
                         </div>
-                    </section>
+                    </div>
                     
-                    <!-- 热门歌手 -->
-                    <section class="mb-10">
-                        <div class="flex items-center justify-between mb-5">
-                            <h3 class="text-xl font-bold text-white">热门歌手</h3>
-                            <a href="#" class="text-sm text-gray-400 hover:text-[#ec4141] transition-colors flex items-center gap-1">
-                                查看更多
-                                <i class="fas fa-chevron-right text-xs"></i>
-                            </a>
+                    <!-- ============================================
+                         歌曲详情视图
+                         ============================================ -->
+                    <div id="view-song" class="view-container">
+                        <div class="page-header">
+                            <button class="back-btn">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>返回</span>
+                            </button>
                         </div>
-                        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-6">
-                            <div class="text-center group cursor-pointer">
-                                <div class="relative mb-3">
-                                    <div class="w-28 h-28 mx-auto rounded-full overflow-hidden">
-                                        <img src="https://picsum.photos/150/150?random=40" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                    </div>
-                                    <div class="absolute bottom-0 right-1/4 w-8 h-8 bg-[#ec4141] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
-                                        <i class="fas fa-play text-white text-xs ml-0.5"></i>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors">周杰伦</p>
+                        
+                        <div class="song-detail-layout">
+                            <div class="song-cover-large">
+                                <img class="song-cover" src="" alt="">
                             </div>
-                            
-                            <div class="text-center group cursor-pointer">
-                                <div class="relative mb-3">
-                                    <div class="w-28 h-28 mx-auto rounded-full overflow-hidden">
-                                        <img src="https://picsum.photos/150/150?random=41" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                    </div>
-                                    <div class="absolute bottom-0 right-1/4 w-8 h-8 bg-[#ec4141] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
-                                        <i class="fas fa-play text-white text-xs ml-0.5"></i>
+                            <div class="song-info-section">
+                                <h1 class="song-title text-3xl font-bold text-primary mb-2"></h1>
+                                <div class="flex items-center gap-3 mb-4">
+                                    <span class="song-artist text-lg accent-color"></span>
+                                    <span class="text-muted">·</span>
+                                    <span class="song-album text-sm text-tertiary"></span>
+                                </div>
+                                <div class="flex items-center gap-4 text-sm text-muted mb-6">
+                                    <span class="song-playcount"><i class="fas fa-play mr-1"></i></span>
+                                </div>
+                                
+                                <div class="action-buttons mb-8">
+                                    <button class="action-btn primary" onclick="Player.playSongById(Router.currentParams.id);">
+                                        <i class="fas fa-play"></i>
+                                        播放
+                                    </button>
+                                    <button class="action-btn secondary">
+                                        <i class="fas fa-heart"></i>
+                                        喜欢
+                                    </button>
+                                    <button class="action-btn secondary">
+                                        <i class="fas fa-plus"></i>
+                                        加入歌单
+                                    </button>
+                                    <button class="action-btn secondary">
+                                        <i class="fas fa-share"></i>
+                                        分享
+                                    </button>
+                                </div>
+                                
+                                <!-- 歌词 -->
+                                <div>
+                                    <h3 class="text-lg font-semibold text-primary mb-4">歌词</h3>
+                                    <div class="lyric-container">
+                                        <div class="song-lyric"></div>
                                     </div>
                                 </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors">林俊杰</p>
-                            </div>
-                            
-                            <div class="text-center group cursor-pointer">
-                                <div class="relative mb-3">
-                                    <div class="w-28 h-28 mx-auto rounded-full overflow-hidden">
-                                        <img src="https://picsum.photos/150/150?random=42" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                    </div>
-                                    <div class="absolute bottom-0 right-1/4 w-8 h-8 bg-[#ec4141] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
-                                        <i class="fas fa-play text-white text-xs ml-0.5"></i>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors">陈奕迅</p>
-                            </div>
-                            
-                            <div class="text-center group cursor-pointer">
-                                <div class="relative mb-3">
-                                    <div class="w-28 h-28 mx-auto rounded-full overflow-hidden">
-                                        <img src="https://picsum.photos/150/150?random=43" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                    </div>
-                                    <div class="absolute bottom-0 right-1/4 w-8 h-8 bg-[#ec4141] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
-                                        <i class="fas fa-play text-white text-xs ml-0.5"></i>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors">薛之谦</p>
-                            </div>
-                            
-                            <div class="text-center group cursor-pointer">
-                                <div class="relative mb-3">
-                                    <div class="w-28 h-28 mx-auto rounded-full overflow-hidden">
-                                        <img src="https://picsum.photos/150/150?random=44" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                    </div>
-                                    <div class="absolute bottom-0 right-1/4 w-8 h-8 bg-[#ec4141] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
-                                        <i class="fas fa-play text-white text-xs ml-0.5"></i>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors">邓紫棋</p>
-                            </div>
-                            
-                            <div class="text-center group cursor-pointer">
-                                <div class="relative mb-3">
-                                    <div class="w-28 h-28 mx-auto rounded-full overflow-hidden">
-                                        <img src="https://picsum.photos/150/150?random=45" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                                    </div>
-                                    <div class="absolute bottom-0 right-1/4 w-8 h-8 bg-[#ec4141] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
-                                        <i class="fas fa-play text-white text-xs ml-0.5"></i>
-                                    </div>
-                                </div>
-                                <p class="text-sm text-gray-300 group-hover:text-white transition-colors">华晨宇</p>
                             </div>
                         </div>
-                    </section>
+                        
+                        <!-- 评论区 -->
+                        <div class="comments-section">
+                            <div class="section-header">
+                                <h3 class="section-title">评论</h3>
+                            </div>
+                            
+                            <!-- 发表评论 -->
+                            <div class="comment-input-section">
+                                <img src="https://picsum.photos/80/80?random=401" alt="" class="w-10 h-10 rounded-full shrink-0">
+                                <input type="text" class="comment-input" placeholder="说点什么...">
+                                <button class="submit-comment-btn">发送</button>
+                            </div>
+                            
+                            <!-- 评论标签 -->
+                            <div class="comment-tabs">
+                                <button class="comment-tab active">精彩评论</button>
+                                <button class="comment-tab">最新评论</button>
+                            </div>
+                            
+                            <!-- 精彩评论 -->
+                            <div class="comments-hot">
+                                <!-- 动态生成 -->
+                            </div>
+                            
+                            <!-- 最新评论 -->
+                            <div class="comments-newest hidden">
+                                <!-- 动态生成 -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- ============================================
+                         用户中心视图
+                         ============================================ -->
+                    <div id="view-user" class="view-container">
+                        <div class="page-header">
+                            <button class="back-btn">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>返回</span>
+                            </button>
+                        </div>
+                        
+                        <!-- 用户信息头部 -->
+                        <div class="user-profile-header">
+                            <div class="user-avatar-large">
+                                <img class="user-avatar" src="" alt="">
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-3 mb-2">
+                                    <h1 class="user-name text-2xl font-bold text-primary"></h1>
+                                    <span class="user-vip vip-badge" style="display: none;">VIP</span>
+                                    <span class="user-level text-sm accent-color font-medium"></span>
+                                </div>
+                                <p class="text-sm text-muted mb-2">音乐人 | 加入于 2022-06-15</p>
+                                
+                                <div class="user-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-value user-stat-value">0</div>
+                                        <div class="stat-label">累计听歌</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value user-stat-value">0</div>
+                                        <div class="stat-label">创建歌单</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value user-stat-value">0</div>
+                                        <div class="stat-label">关注</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value user-stat-value">0</div>
+                                        <div class="stat-label">粉丝</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 最近播放 -->
+                        <section class="mb-10">
+                            <div class="section-header">
+                                <h3 class="section-title">最近播放</h3>
+                                <a class="view-more">
+                                    查看更多
+                                    <i class="fas fa-chevron-right text-xs"></i>
+                                </a>
+                            </div>
+                            
+                            <div class="card rounded-xl overflow-hidden">
+                                <div class="recent-songs divide-y divide-theme/50">
+                                    <!-- 动态生成 -->
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    
+                    <!-- ============================================
+                         消息通知视图
+                         ============================================ -->
+                    <div id="view-notifications" class="view-container">
+                        <div class="page-header">
+                            <button class="back-btn">
+                                <i class="fas fa-arrow-left"></i>
+                                <span>返回</span>
+                            </button>
+                            <h2 class="text-xl font-bold text-primary">消息通知</h2>
+                        </div>
+                        
+                        <div class="card rounded-xl overflow-hidden">
+                            <div class="notifications-list divide-y divide-theme/50">
+                                <!-- 动态生成 -->
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 
                 <!-- 底部留白 -->
@@ -669,20 +1363,20 @@
         </div>
         
         <!-- 底部播放条 -->
-        <footer class="bg-[#1a1a1a] border-t border-gray-800 h-20 flex items-center px-4 shrink-0">
+        <footer class="h-20 flex items-center px-4 shrink-0">
             <!-- 左侧：歌曲信息 -->
             <div class="flex items-center gap-3 w-64 shrink-0">
                 <div class="relative w-14 h-14 rounded overflow-hidden shrink-0">
-                    <img id="currentAlbum" src="https://picsum.photos/60/60?random=30" alt="" class="w-full h-full object-cover">
+                    <img id="currentAlbum" src="https://picsum.photos/60/60?random=101" alt="" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer">
                         <i class="fas fa-expand text-white"></i>
                     </div>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-sm text-gray-200 hover:text-white cursor-pointer truncate" id="currentSong">晴天</div>
-                    <div class="text-xs text-gray-500 hover:text-gray-400 cursor-pointer truncate" id="currentArtist">周杰伦</div>
+                    <div class="text-sm text-secondary hover:text-primary cursor-pointer truncate" id="currentSong">晴天</div>
+                    <div class="text-xs text-muted hover:text-tertiary cursor-pointer truncate" id="currentArtist">周杰伦</div>
                 </div>
-                <button class="w-6 h-6 flex items-center justify-center text-gray-400 hover:text-[#ec4141] transition-colors shrink-0" onclick="toggleLike(this)">
+                <button class="control-btn shrink-0" onclick="Player.toggleLike(this)">
                     <i class="far fa-heart"></i>
                 </button>
             </div>
@@ -691,26 +1385,26 @@
             <div class="flex-1 flex flex-col items-center justify-center gap-2">
                 <!-- 控制按钮 -->
                 <div class="flex items-center gap-6">
-                    <button class="text-gray-400 hover:text-white transition-colors" onclick="toggleMode(this)">
+                    <button class="control-btn" onclick="Player.toggleRandom(this)">
                         <i class="fas fa-random"></i>
                     </button>
-                    <button class="text-gray-300 hover:text-white transition-colors" onclick="prevSong()">
+                    <button class="control-btn" onclick="Player.prevSong()">
                         <i class="fas fa-step-backward text-lg"></i>
                     </button>
-                    <button id="playBtn" class="w-10 h-10 bg-white rounded-full flex items-center justify-center hover:scale-105 transition-transform" onclick="togglePlay()">
-                        <i class="fas fa-play text-[#1a1a1a] text-sm ml-0.5"></i>
+                    <button id="playBtn" class="play-btn-main" onclick="Player.togglePlay()">
+                        <i class="fas fa-play"></i>
                     </button>
-                    <button class="text-gray-300 hover:text-white transition-colors" onclick="nextSong()">
+                    <button class="control-btn" onclick="Player.nextSong()">
                         <i class="fas fa-step-forward text-lg"></i>
                     </button>
-                    <button class="text-gray-400 hover:text-white transition-colors" onclick="toggleLoop(this)">
+                    <button class="control-btn" onclick="Player.toggleLoop(this)">
                         <i class="fas fa-redo"></i>
                     </button>
                 </div>
                 
                 <!-- 进度条 -->
                 <div class="progress-container w-full max-w-xl flex items-center gap-3">
-                    <span class="text-xs text-gray-500 w-10 text-right" id="currentTime">0:00</span>
+                    <span class="text-xs text-muted w-10 text-right" id="currentTime">0:00</span>
                     <div class="flex-1 relative">
                         <input 
                             type="range" 
@@ -718,21 +1412,20 @@
                             class="progress-bar w-full" 
                             min="0" 
                             max="100" 
-                            value="30"
-                            oninput="seekTo(this.value)"
+                            value="0"
                         >
                     </div>
-                    <span class="text-xs text-gray-500 w-10" id="totalTime">4:32</span>
+                    <span class="text-xs text-muted w-10" id="totalTime">4:32</span>
                 </div>
             </div>
             
             <!-- 右侧：音量等控制 -->
             <div class="flex items-center gap-4 w-64 justify-end shrink-0">
-                <button class="text-gray-400 hover:text-white transition-colors">
+                <button class="control-btn">
                     <i class="fas fa-list"></i>
                 </button>
                 <div class="flex items-center gap-2">
-                    <button id="volumeBtn" class="text-gray-400 hover:text-white transition-colors" onclick="toggleMute()">
+                    <button id="volumeBtn" class="control-btn" onclick="Player.toggleMute()">
                         <i class="fas fa-volume-up"></i>
                     </button>
                     <input 
@@ -742,235 +1435,43 @@
                         min="0" 
                         max="100" 
                         value="70"
-                        oninput="setVolume(this.value)"
                     >
                 </div>
-                <button class="text-gray-400 hover:text-white transition-colors">
+                <button class="control-btn">
                     <i class="fas fa-desktop"></i>
                 </button>
             </div>
         </footer>
     </div>
     
+    <!-- JavaScript 文件 -->
+    <script src="js/data.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/router.js"></script>
+    
     <script>
-        // 播放状态
-        let isPlaying = false;
-        let isLiked = false;
-        let isRandom = false;
-        let loopMode = 0; // 0: 顺序, 1: 循环, 2: 单曲循环
-        let volume = 70;
-        let isMuted = false;
-        
-        // 歌曲列表
-        const songs = [
-            { name: '晴天', artist: '周杰伦', album: '叶惠美', duration: '4:32', img: 'https://picsum.photos/60/60?random=30' },
-            { name: '起风了', artist: '买辣椒也用券', album: '起风了', duration: '5:21', img: 'https://picsum.photos/60/60?random=31' },
-            { name: '孤勇者', artist: '陈奕迅', album: '孤勇者', duration: '4:16', img: 'https://picsum.photos/60/60?random=32' },
-            { name: '稻香', artist: '周杰伦', album: '魔杰座', duration: '3:43', img: 'https://picsum.photos/60/60?random=33' },
-            { name: '光年之外', artist: '邓紫棋', album: '光年之外', duration: '4:28', img: 'https://picsum.photos/60/60?random=34' }
-        ];
-        
-        let currentIndex = 0;
-        
-        // 播放/暂停
-        function togglePlay() {
-            isPlaying = !isPlaying;
-            const btn = document.getElementById('playBtn');
-            const icon = btn.querySelector('i');
+        document.addEventListener('DOMContentLoaded', () => {
+            ThemeManager.init();
+            Player.init();
+            Router.init();
             
-            if (isPlaying) {
-                icon.className = 'fas fa-pause text-[#1a1a1a] text-sm';
-                startProgress();
-            } else {
-                icon.className = 'fas fa-play text-[#1a1a1a] text-sm ml-0.5';
-                stopProgress();
-            }
-        }
-        
-        // 进度条动画
-        let progressInterval = null;
-        let currentProgress = 30;
-        
-        function startProgress() {
-            if (progressInterval) return;
-            progressInterval = setInterval(() => {
-                currentProgress += 0.5;
-                if (currentProgress >= 100) {
-                    currentProgress = 0;
-                    nextSong();
-                }
-                document.getElementById('progressBar').value = currentProgress;
-                updateTimeDisplay();
-            }, 1000);
-        }
-        
-        function stopProgress() {
-            if (progressInterval) {
-                clearInterval(progressInterval);
-                progressInterval = null;
-            }
-        }
-        
-        function seekTo(value) {
-            currentProgress = parseFloat(value);
-            document.getElementById('progressBar').value = currentProgress;
-            updateTimeDisplay();
-        }
-        
-        function updateTimeDisplay() {
-            const song = songs[currentIndex];
-            const [min, sec] = song.duration.split(':').map(Number);
-            const totalSeconds = min * 60 + sec;
-            const currentSeconds = Math.floor((currentProgress / 100) * totalSeconds);
-            const currentMin = Math.floor(currentSeconds / 60);
-            const currentSec = currentSeconds % 60;
-            
-            document.getElementById('currentTime').textContent = `${currentMin}:${currentSec.toString().padStart(2, '0')}`;
-            document.getElementById('totalTime').textContent = song.duration;
-        }
-        
-        // 上一首
-        function prevSong() {
-            currentIndex = (currentIndex - 1 + songs.length) % songs.length;
-            updateSongInfo();
-            currentProgress = 0;
-            if (isPlaying) {
-                startProgress();
-            }
-        }
-        
-        // 下一首
-        function nextSong() {
-            if (isRandom) {
-                currentIndex = Math.floor(Math.random() * songs.length);
-            } else {
-                currentIndex = (currentIndex + 1) % songs.length;
-            }
-            updateSongInfo();
-            currentProgress = 0;
-            if (isPlaying) {
-                startProgress();
-            }
-        }
-        
-        // 更新歌曲信息
-        function updateSongInfo() {
-            const song = songs[currentIndex];
-            document.getElementById('currentSong').textContent = song.name;
-            document.getElementById('currentArtist').textContent = song.artist;
-            document.getElementById('currentAlbum').src = song.img;
-            document.getElementById('totalTime').textContent = song.duration;
-            document.getElementById('currentTime').textContent = '0:00';
-            document.getElementById('progressBar').value = 0;
-        }
-        
-        // 点击歌曲
-        function playSong(element) {
-            const rows = document.querySelectorAll('.song-item');
-            currentIndex = Array.from(rows).indexOf(element);
-            
-            if (currentIndex >= 0 && currentIndex < songs.length) {
-                updateSongInfo();
-                currentProgress = 0;
-                
-                if (!isPlaying) {
-                    togglePlay();
-                }
-            }
-        }
-        
-        // 喜欢
-        function toggleLike(btn) {
-            isLiked = !isLiked;
-            const icon = btn.querySelector('i');
-            if (isLiked) {
-                icon.className = 'fas fa-heart text-[#ec4141]';
-            } else {
-                icon.className = 'far fa-heart';
-            }
-        }
-        
-        // 随机播放
-        function toggleMode(btn) {
-            isRandom = !isRandom;
-            if (isRandom) {
-                btn.className = 'text-[#ec4141] hover:text-[#ff4d4d] transition-colors';
-            } else {
-                btn.className = 'text-gray-400 hover:text-white transition-colors';
-            }
-        }
-        
-        // 循环模式
-        function toggleLoop(btn) {
-            loopMode = (loopMode + 1) % 3;
-            const icon = btn.querySelector('i');
-            
-            switch (loopMode) {
-                case 0:
-                    btn.className = 'text-gray-400 hover:text-white transition-colors';
-                    icon.className = 'fas fa-redo';
-                    break;
-                case 1:
-                    btn.className = 'text-[#ec4141] hover:text-[#ff4d4d] transition-colors';
-                    icon.className = 'fas fa-redo';
-                    break;
-                case 2:
-                    btn.className = 'text-[#ec4141] hover:text-[#ff4d4d] transition-colors';
-                    icon.className = 'fas fa-redo-alt';
-                    break;
-            }
-        }
-        
-        // 音量
-        function setVolume(value) {
-            volume = parseInt(value);
-            updateVolumeIcon();
-        }
-        
-        function toggleMute() {
-            isMuted = !isMuted;
-            const volumeBar = document.getElementById('volumeBar');
-            
-            if (isMuted) {
-                volumeBar.value = 0;
-            } else {
-                volumeBar.value = volume;
-            }
-            updateVolumeIcon();
-        }
-        
-        function updateVolumeIcon() {
-            const btn = document.getElementById('volumeBtn');
-            const icon = btn.querySelector('i');
-            const currentVol = isMuted ? 0 : volume;
-            
-            if (currentVol === 0) {
-                icon.className = 'fas fa-volume-mute';
-            } else if (currentVol < 50) {
-                icon.className = 'fas fa-volume-down';
-            } else {
-                icon.className = 'fas fa-volume-up';
-            }
-        }
-        
-        // 标签页切换
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.tab-btn').forEach(b => {
-                    b.classList.remove('active');
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
                 });
-                this.classList.add('active');
             });
-        });
-        
-        // 导航项切换
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', function(e) {
-                e.preventDefault();
-                document.querySelectorAll('.nav-item').forEach(i => {
-                    i.classList.remove('active');
+            
+            document.querySelectorAll('.comment-tab').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.comment-tab').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const isHot = this.textContent.includes('精彩');
+                    document.querySelector('.comments-hot').classList.toggle('hidden', !isHot);
+                    document.querySelector('.comments-newest').classList.toggle('hidden', isHot);
                 });
-                this.classList.add('active');
             });
         });
     </script>
